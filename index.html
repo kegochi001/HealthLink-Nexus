@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthLink Nexus - Patient Portal</title>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- React & Babel -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* Welcome Overlay */
+    .welcome-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: white;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .welcome-overlay h1 {
+      font-size: 3rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .welcome-overlay p {
+      font-size: 1.2rem;
+      margin-bottom: 40px;
+      max-width: 600px;
+    }
+
+    .welcome-overlay button {
+      padding: 15px 40px;
+      font-size: 1.2rem;
+      background: white;
+      color: #667eea;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+      font-weight: bold;
+    }
+
+    .welcome-overlay button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    /* Main Container */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+      display: none;
+      min-height: 90vh;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .user-info button {
+      padding: 8px 20px;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .user-info button:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    /* Main Content */
+    .main-content {
+      display: flex;
+      min-height: calc(90vh - 80px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      background: #f8f9fa;
+      padding: 30px 20px;
+      border-right: 1px solid #e9ecef;
+    }
+
+    .user-profile {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .user-avatar {
+      width: 80px;
+      height: 80px;
+      background: #667eea;
+      border-radius: 50%;
+      margin: 0 auto 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: white;
+    }
+
+    .user-profile h4 {
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .user-profile p {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .nav-menu {
+      list-style: none;
+    }
+
+    .nav-item {
+      padding: 15px;
+      margin: 5px 0;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #555;
+      transition: all 0.3s;
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background: #667eea;
+      color: white;
+    }
+
+    /* Content Area */
+    .content-area {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+      animation: fadeIn 0.5s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Login Form */
+    .login-container {
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 40px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #555;
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-group textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-secondary {
+      background: #6c757d;
+      margin-top: 10px;
+    }
+
+    /* Problem Form */
+    .problem-form {
+      background: #f8f9fa;
+      padding: 30px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+    }
+
+    .problem-form h3 {
+      margin-bottom: 20px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Messages */
+    .messages-container {
+      margin-top: 30px;
+    }
+
+    .message {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      border-left: 4px solid #667eea;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .message-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .message-sender {
+      font-weight: 600;
+      color: #667eea;
+    }
+
+    .message-time {
+      color: #999;
+      font-size: 0.9rem;
+    }
+
+    .message-content {
+      color: #555;
+      line-height: 1.6;
+    }
+
+    .doctor-response {
+      background: #e8f4ff;
+      border-left-color: #36c;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .status-pending {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .status-reviewed {
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+
+    .status-responded {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    /* Dashboard Cards */
+    .dashboard-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      text-align: center;
+      transition: transform 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card-icon {
+      font-size: 2.5rem;
+      color: #667eea;
+      margin-bottom: 15px;
+    }
+
+    .card h4 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    /* Doctor View */
+    .patient-list {
+      display: grid;
+      gap: 15px;
+    }
+
+    .patient-card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: all 0.3s;
+      border-left: 4px solid #667eea;
+    }
+
+    .patient-card:hover {
+      transform: translateX(5px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .patient-card.active {
+      border-left-color: #28a745;
+      background: #f8fff9;
+    }
+
+    .patient-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .patient-name {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .patient-problem {
+      color: #666;
+      margin: 10px 0;
+      font-size: 0.95rem;
+    }
+
+    .response-input {
+      margin-top: 15px;
+      display: none;
+    }
+
+    .patient-card.active .response-input {
+      display: block;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .main-content {
+        flex-direction: column;
+      }
+      
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #e9ecef;
+      }
+      
+      .welcome-overlay h1 {
+        font-size: 2rem;
+      }
+      
+      .header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Welcome Overlay -->
+  <div class="welcome-overlay" id="welcome-overlay">
+    <h1>Welcome to HealthLink Nexus</h1>
+    <p>Seamless connection between patients and healthcare providers. Your health, our priority.</p>
+    <button onclick="enterSystem()">Enter Patient Portal</button>
+  </div>
+
+  <!-- Main Dashboard Container -->
+  <div class="container" id="main-dashboard">
+    <!-- Header -->
+    <div class="header">
+      <h2><i class="fas fa-heartbeat"></i> HealthLink Nexus Patient Portal</h2>
+      <div class="user-info">
+        <span id="user-role-display">Not Logged In</span>
+        <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="user-profile">
+          <div class="user-avatar" id="user-avatar">
+            <i class="fas fa-user"></i>
+          </div>
+          <h4 id="user-name">Guest User</h4>
+          <p id="user-type">Please login to continue</p>
+        </div>
+        
+        <ul class="nav-menu">
+          <li class="nav-item" onclick="showPage('login')" id="nav-login">
+            <i class="fas fa-sign-in-alt"></i> Login
+          </li>
+          <li class="nav-item" onclick="showPage('dashboard')" id="nav-dashboard" style="display: none;">
+            <i class="fas fa-home"></i> Dashboard
+          </li>
+          <li class="nav-item" onclick="showPage('submit-problem')" id="nav-submit" style="display: none;">
+            <i class="fas fa-comment-medical"></i> Submit Problem
+          </li>
+          <li class="nav-item" onclick="showPage('my-problems')" id="nav-problems" style="display: none;">
+            <i class="fas fa-file-medical"></i> My Problems
+          </li>
+          <li class="nav-item" onclick="showPage('doctor-view')" id="nav-doctor" style="display: none;">
+            <i class="fas fa-stethoscope"></i> Doctor View
+          </li>
+        </ul>
+      </div>
+
+      <!-- Content Area -->
+      <div class="content-area">
+        <!-- Login Page -->
+        <div class="page active" id="page-login">
+          <div class="login-container">
+            <h2><i class="fas fa-sign-in-alt"></i> Login to HealthLink</h2>
+            <p style="color: #666; margin-bottom: 30px;">Choose your role to continue</p>
+            
+            <div class="form-group">
+              <label for="user-role"><i class="fas fa-user-md"></i> I am a:</label>
+              <select id="user-role" class="form-control" onchange="toggleLoginFields()">
+                <option value="patient">Patient</option>
+                <option value="doctor">Doctor</option>
+              </select>
+            </div>
+
+            <div id="patient-login" class="login-fields">
+              <div class="form-group">
+                <label for="patient-id"><i class="fas fa-id-card"></i> Patient ID</label>
+                <input type="text" id="patient-id" placeholder="Enter your patient ID">
+              </div>
+              <div class="form-group">
+                <label for="patient-name"><i class="fas fa-user"></i> Full Name</label>
+                <input type="text" id="patient-name" placeholder="Enter your full name">
+              </div>
+            </div>
+
+            <div id="doctor-login" class="login-fields" style="display: none;">
+              <div class="form-group">
+                <label for="doctor-id"><i class="fas fa-id-badge"></i> Doctor ID</label>
+                <input type="text" id="doctor-id" placeholder="Enter your doctor ID">
+              </div>
+              <div class="form-group">
+                <label for="doctor-name"><i class="fas fa-user-md"></i> Doctor Name</label>
+                <input type="text" id="doctor-name" placeholder="Enter your full name">
+              </div>
+              <div class="form-group">
+                <label for="specialization"><i class="fas fa-star-of-life"></i> Specialization</label>
+                <input type="text" id="specialization" placeholder="e.g., Cardiology, General">
+              </div>
+            </div>
+
+            <button class="btn" onclick="login()">
+              <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+          </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div class="page" id="page-dashboard">
+          <h2><i class="fas fa-home"></i> Welcome, <span id="dashboard-name">User</span></h2>
+          <p style="color: #666; margin-bottom: 30px;">HealthLink Dashboard - Your health management hub</p>
+          
+          <div class="dashboard-cards">
+            <div class="card">
+              <div class="card-icon">
+                <i class="fas fa-heartbeat"></i>
+              </div>
+              <h4>Health Status</h4>
+              <p>View and monitor your health metrics</p>
+            </div>
+            
+            <div class="card">
+              <div class="card-icon">
+                <i class="fas fa-comment-medical"></i>
+              </div>
+              <h4>Submit Problem</h4>
+              <p>Describe your health concerns to doctors</p>
+            </div>
+            
+            <div class="card">
+              <div class="card-icon">
+                <i class="fas fa-file-medical-alt"></i>
+              </div>
+              <h4>Medical History</h4>
+              <p>Access your complete health records</p>
+            </div>
+            
+            <div class="card">
+              <div class="card-icon">
+                <i class="fas fa-calendar-check"></i>
+              </div>
+              <h4>Appointments</h4>
+              <p>Schedule and manage doctor visits</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Problem Page -->
+        <div class="page" id="page-submit-problem">
+          <h2><i class="fas fa-comment-medical"></i> Describe Your Health Concern</h2>
+          <p style="color: #666; margin-bottom: 30px;">Please provide details about your symptoms or health issues. A doctor will review your submission.</p>
+          
+          <div class="problem-form">
+            <h3><i class="fas fa-edit"></i> Problem Details</h3>
+            
+            <div class="form-group">
+              <label for="problem-title"><i class="fas fa-heading"></i> Problem Title</label>
+              <input type="text" id="problem-title" placeholder="e.g., Persistent headache for 3 days">
+            </div>
+            
+            <div class="form-group">
+              <label for="problem-description"><i class="fas fa-file-alt"></i> Detailed Description</label>
+              <textarea id="problem-description" placeholder="Describe your symptoms, when they started, severity, and any other relevant information..."></textarea>
+            </div>
+            
+            <div class="form-group">
+              <label for="problem-category"><i class="fas fa-tags"></i> Category</label>
+              <select id="problem-category">
+                <option value="general">General Health</option>
+                <option value="cardiology">Heart/Cardiology</option>
+                <option value="respiratory">Respiratory</option>
+                <option value="gastro">Gastrointestinal</option>
+                <option value="neurology">Neurology</option>
+                <option value="ortho">Orthopedic</option>
+                <option value="mental">Mental Health</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="symptoms"><i class="fas fa-thermometer"></i> Main Symptoms</label>
+              <input type="text" id="symptoms" placeholder="e.g., fever, pain, dizziness, nausea">
+            </div>
+            
+            <button class="btn" onclick="submitProblem()">
+              <i class="fas fa-paper-plane"></i> Submit to Doctor
+            </button>
+          </div>
+        </div>
+
+        <!-- My Problems Page -->
+        <div class="page" id="page-my-problems">
+          <h2><i class="fas fa-file-medical"></i> My Submitted Problems</h2>
+          <p style="color: #666; margin-bottom: 30px;">Track the status of your health concerns and doctor responses.</p>
+          
+          <div id="problems-list" class="messages-container">
+            <!-- Problems will be dynamically added here -->
+          </div>
+        </div>
+
+        <!-- Doctor View Page -->
+        <div class="page" id="page-doctor-view">
+          <h2><i class="fas fa-stethoscope"></i> Doctor Dashboard</h2>
+          <p style="color: #666; margin-bottom: 30px;">Review patient submissions and provide medical advice.</p>
+          
+          <h3 style="margin-bottom: 20px;"><i class="fas fa-users"></i> Patient Submissions</h3>
+          
+          <div id="doctor-patient-list" class="patient-list">
+            <!-- Patient problems will be dynamically added here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/babel">
+    // Global state
+    const state = {
+      currentUser: null,
+      problems: JSON.parse(localStorage.getItem('healthlink_problems')) || [],
+      currentPage: 'login'
+    };
+
+    // Initialize
+    function init() {
+      // Check if user is already logged in
+      const savedUser = localStorage.getItem('healthlink_user');
+      if (savedUser) {
+        state.currentUser = JSON.parse(savedUser);
+        updateUIAfterLogin();
+        showPage('dashboard');
+      }
+      
+      // Load existing problems
+      loadProblems();
+    }
+
+    // Enter system function
+    function enterSystem() {
+      document.getElementById('welcome-overlay').style.display = 'none';
+      document.getElementById('main-dashboard').style.display = 'block';
+      init();
+    }
+
+    // Toggle login fields based on role
+    function toggleLoginFields() {
+      const role = document.getElementById('user-role').value;
+      document.getElementById('patient-login').style.display = 
+        role === 'patient' ? 'block' : 'none';
+      document.getElementById('doctor-login').style.display = 
+        role === 'doctor' ? 'block' : 'none';
+    }
+
+    // Login function
+    function login() {
+      const role = document.getElementById('user-role').value;
+      
+      if (role === 'patient') {
+        const patientId = document.getElementById('patient-id').value.trim();
+        const patientName = document.getElementById('patient-name').value.trim();
+        
+        if (!patientId || !patientName) {
+          showAlert('Please fill in all fields', 'error');
+          return;
+        }
+        
+        state.currentUser = {
+          role: 'patient',
+          id: patientId,
+          name: patientName,
+          avatar: '👤'
+        };
+        
+      } else if (role === 'doctor') {
+        const doctorId = document.getElementById('doctor-id').value.trim();
+        const doctorName = document.getElementById('doctor-name').value.trim();
+        const specialization = document.getElementById('specialization').value.trim();
+        
+        if (!doctorId || !doctorName || !specialization) {
+          showAlert('Please fill in all fields', 'error');
+          return;
+        }
+        
+        state.currentUser = {
+          role: 'doctor',
+          id: doctorId,
+          name: doctorName,
+          specialization: specialization,
+          avatar: '👨‍⚕️'
+        };
+      }
+      
+      // Save user to localStorage
+      localStorage.setItem('healthlink_user', JSON.stringify(state.currentUser));
+      
+      // Update UI
+      updateUIAfterLogin();
+      
+      // Show dashboard
+      showPage('dashboard');
+      
+      showAlert(`Welcome ${state.currentUser.name}!`, 'success');
+    }
+
+    // Update UI after login
+    function updateUIAfterLogin() {
+      const user = state.currentUser;
+      
+      // Update header
+      document.getElementById('user-role-display').textContent = 
+        user.role === 'patient' ? 'Patient' : `Dr. ${user.name}`;
+      
+      // Update sidebar
+      document.getElementById('user-name').textContent = 
+        user.role === 'patient' ? user.name : `Dr. ${user.name}`;
+      document.getElementById('user-type').textContent = 
+        user.role === 'patient' ? 'Patient Account' : user.specialization;
+      document.getElementById('user-avatar').innerHTML = user.avatar;
+      
+      // Show/hide nav items
+      document.getElementById('nav-login').style.display = 'none';
+      document.getElementById('nav-dashboard').style.display = 'flex';
+      document.getElementById('nav-submit').style.display = 'flex';
+      document.getElementById('nav-problems').style.display = 'flex';
+      
+      if (user.role === 'doctor') {
+        document.getElementById('nav-doctor').style.display = 'flex';
+      }
+      
+      // Update dashboard name
+      document.getElementById('dashboard-name').textContent = 
+        user.role === 'patient' ? user.name : `Dr. ${user.name}`;
+    }
+
+    // Show page function
+    function showPage(pageId) {
+      if (state.currentUser && state.currentUser.role === 'patient' && pageId === 'doctor-view') {
+        showAlert('Access denied. Doctor view only.', 'error');
+        return;
+      }
+      
+      // Hide all pages
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+      
+      // Remove active class from all nav items
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+      });
+      
+      // Show selected page
+      document.getElementById(`page-${pageId}`).classList.add('active');
+      
+      // Add active class to nav item
+      document.getElementById(`nav-${pageId}`).classList.add('active');
+      
+      // Load page-specific content
+      if (pageId === 'my-problems') {
+        loadPatientProblems();
+      } else if (pageId === 'doctor-view') {
+        loadDoctorView();
+      }
+      
+      state.currentPage = pageId;
+    }
+
+    // Submit problem function
+    function submitProblem() {
+      if (!state.currentUser || state.currentUser.role !== 'patient') {
+        showAlert('Please login as a patient to submit problems', 'error');
+        return;
+      }
+      
+      const title = document.getElementById('problem-title').value.trim();
+      const description = document.getElementById('problem-description').value.trim();
+      const category = document.getElementById('problem-category').value;
+      const symptoms = document.getElementById('symptoms').value.trim();
+      
+      if (!title || !description) {
+        showAlert('Please provide a title and description', 'error');
+        return;
+      }
+      
+      const problem = {
+        id: Date.now(),
+        patientId: state.currentUser.id,
+        patientName: state.currentUser.name,
+        title: title,
+        description: description,
+        category: category,
+        symptoms: symptoms,
+        status: 'pending',
+        submittedAt: new Date().toISOString(),
+        doctorResponse: null,
+        doctorName: null,
+        respondedAt: null
+      };
+      
+      state.problems.push(problem);
+      saveProblems();
+      
+      // Clear form
+      document.getElementById('problem-title').value = '';
+      document.getElementById('problem-description').value = '';
+      document.getElementById('symptoms').value = '';
+      
+      showAlert('Problem submitted successfully! A doctor will review it soon.', 'success');
+      
+      // Navigate to problems list
+      setTimeout(() => {
+        showPage('my-problems');
+      }, 1500);
+    }
+
+    // Load patient problems
+    function loadPatientProblems() {
+      if (!state.currentUser) return;
+      
+      const container = document.getElementById('problems-list');
+      const patientProblems = state.problems.filter(
+        p => p.patientId === state.currentUser.id
+      );
+      
+      if (patientProblems.length === 0) {
+        container.innerHTML = `
+          <div class="message">
+            <p>No problems submitted yet. <a href="javascript:showPage('submit-problem')">Submit your first health concern</a></p>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = patientProblems.map(problem => `
+        <div class="message ${problem.doctorResponse ? 'doctor-response' : ''}">
+          <div class="message-header">
+            <span class="message-sender">${problem.title}</span>
+            <span class="message-time">${formatDate(problem.submittedAt)}</span>
+          </div>
+          <div class="message-content">
+            <p><strong>Category:</strong> ${getCategoryName(problem.category)}</p>
+            <p><strong>Symptoms:</strong> ${problem.symptoms}</p>
+            <p><strong>Description:</strong> ${problem.description}</p>
+            ${problem.doctorResponse ? `
+              <hr style="margin: 15px 0; border-color: #eee;">
+              <p><strong>Doctor's Response (Dr. ${problem.doctorName}):</strong></p>
+              <p style="background: #f8f9fa; padding: 10px; border-radius: 5px;">${problem.doctorResponse}</p>
+              <p><small>Responded on: ${formatDate(problem.respondedAt)}</small></p>
+            ` : ''}
+          </div>
+          <span class="status-badge status-${problem.status}">
+            ${problem.status.charAt(0).toUpperCase() + problem.status.slice(1)}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    // Load doctor view
+    function loadDoctorView() {
+      if (!state.currentUser || state.currentUser.role !== 'doctor') return;
+      
+      const container = document.getElementById('doctor-patient-list');
+      const pendingProblems = state.problems.filter(p => p.status === 'pending');
+      
+      if (pendingProblems.length === 0) {
+        container.innerHTML = `
+          <div class="message">
+            <p>No pending patient submissions at the moment.</p>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = pendingProblems.map(problem => `
+        <div class="patient-card" onclick="togglePatientResponse(${problem.id})" id="patient-${problem.id}">
+          <div class="patient-info">
+            <span class="patient-name">${problem.patientName}</span>
+            <span class="message-time">${formatDate(problem.submittedAt)}</span>
+          </div>
+          <div class="patient-problem">
+            <p><strong>${problem.title}</strong></p>
+            <p><strong>Symptoms:</strong> ${problem.symptoms}</p>
+            <p>${problem.description.substring(0, 150)}...</p>
+          </div>
+          <div class="response-input" id="response-${problem.id}">
+            <textarea 
+              id="doctor-response-${problem.id}" 
+              placeholder="Enter your medical advice, diagnosis, or recommendations..."
+              rows="4"
+              style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 10px;"
+            ></textarea>
+            <button 
+              class="btn" 
+              style="padding: 8px 20px;"
+              onclick="submitDoctorResponse(${problem.id})"
+            >
+              <i class="fas fa-check"></i> Submit Response
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Toggle patient response form
+    function togglePatientResponse(problemId) {
+      // Remove active class from all cards
+      document.querySelectorAll('.patient-card').forEach(card => {
+        card.classList.remove('active');
+      });
+      
+      // Add active class to clicked card
+      const card = document.getElementById(`patient-${problemId}`);
+      card.classList.add('active');
+    }
+
+    // Submit doctor response
+    function submitDoctorResponse(problemId) {
+      const response = document.getElementById(`doctor-response-${problemId}`).value.trim();
+      
+      if (!response) {
+        showAlert('Please enter a response', 'error');
+        return;
+      }
+      
+      const problemIndex = state.problems.findIndex(p => p.id === problemId);
+      if (problemIndex !== -1) {
+        state.problems[problemIndex].doctorResponse = response;
+        state.problems[problemIndex].doctorName = state.currentUser.name;
+        state.problems[problemIndex].status = 'responded';
+        state.problems[problemIndex].respondedAt = new Date().toISOString();
+        
+        saveProblems();
+        showAlert('Response submitted successfully!', 'success');
+        
+        // Refresh view
+        loadDoctorView();
+      }
+    }
+
+    // Save problems to localStorage
+    function saveProblems() {
+      localStorage.setItem('healthlink_problems', JSON.stringify(state.problems));
+    }
+
+    // Load problems from localStorage
+    function loadProblems() {
+      state.problems = JSON.parse(localStorage.getItem('healthlink_problems')) || [];
+    }
+
+    // Show alert function
+    function showAlert(message, type = 'success') {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert alert-${type}`;
+      alertDiv.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+        ${message}
+      `;
+      
+      const contentArea = document.querySelector('.content-area');
+      contentArea.insertBefore(alertDiv, contentArea.firstChild);
+      
+      setTimeout(() => {
+        alertDiv.remove();
+      }, 5000);
+    }
+
+    // Logout function
+    function logout() {
+      state.currentUser = null;
+      localStorage.removeItem('healthlink_user');
+      
+      // Reset UI
+      document.getElementById('user-role-display').textContent = 'Not Logged In';
+      document.getElementById('user-name').textContent = 'Guest User';
+      document.getElementById('user-type').textContent = 'Please login to continue';
+      document.getElementById('user-avatar').innerHTML = '<i class="fas fa-user"></i>';
+      
+      // Show login nav, hide others
+      document.getElementById('nav-login').style.display = 'flex';
+      document.querySelectorAll('.nav-item').forEach((item, index) => {
+        if (index > 0) item.style.display = 'none';
+      });
+      
+      showPage('login');
+      showAlert('Logged out successfully', 'success');
+    }
+
+    // Helper functions
+    function formatDate(isoString) {
+      const date = new Date(isoString);
+      return date.toLocaleString();
+    }
+
+    function getCategoryName(category) {
+      const categories = {
+        'general': 'General Health',
+        'cardiology': 'Cardiology',
+        'respiratory': 'Respiratory',
+        'gastro': 'Gastrointestinal',
+        'neurology': 'Neurology',
+        'ortho': 'Orthopedic',
+        'mental': 'Mental Health',
+        'other': 'Other'
+      };
+      return categories[category] || category;
+    }
+
+    // Initialize on load
+    window.onload = toggleLogin

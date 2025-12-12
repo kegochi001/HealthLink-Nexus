@@ -1,0 +1,139 @@
+/* Body & Background */
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: url('https://www.doforttech.com/assets/img/covers/Hospital-Management-ERP-Software.webp') no-repeat center center fixed;
+    background-size: cover;
+    color: #333;
+}
+
+/* Welcome Overlay */
+.welcome-overlay {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(27, 77, 227, 0.85);
+    color: #fff;
+    padding: 25px 35px;
+    border-radius: 0 0 12px 12px;
+    text-align: center;
+    z-index: 1000;
+    max-width: 90%;
+}
+
+.welcome-overlay h1 {
+    margin: 0 0 10px 0;
+    font-size: 2rem;
+}
+
+.welcome-overlay p {
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.welcome-overlay button {
+    padding: 10px 25px;
+    border-radius: 8px;
+    border: none;
+    background: #fff;
+    color: #1b4de3;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.welcome-overlay button:hover {
+    background: #e0e0e0;
+}
+
+/* Container (Dashboard) */
+.container {
+    width: 420px;
+    margin: 60px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: none; /* hidden initially */
+}
+
+/* Headings */
+h1 {
+    text-align: center;
+    color: #1b4de3;
+    margin-bottom: 5px;
+    font-weight: 700;
+}
+
+.subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+/* Input Fields */
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #cfd4e0;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+input:focus {
+    border-color: #1b4de3;
+    outline: none;
+    box-shadow: 0 0 6px rgba(27, 77, 227, 0.2);
+}
+
+/* Buttons */
+button {
+    width: 100%;
+    padding: 12px;
+    background: #1b4de3;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+    margin-top: 10px;
+}
+
+button:hover {
+    background: #1539a6;
+}
+
+/* Section Titles */
+.section-title {
+    margin-top: 20px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+    border-left: 4px solid #1b4de3;
+    padding-left: 10px;
+}
+
+/* Record Card */
+.record-card {
+    background: #f7f9fc;
+    padding: 14px;
+    border-radius: 10px;
+    margin-top: 12px;
+    border: 1px solid #dbe1ea;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+
+.record-title {
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #1b4de3;
+}
+
+.record-card p {
+    margin: 4px 0;
+}
